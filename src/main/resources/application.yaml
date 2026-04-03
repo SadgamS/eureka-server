@@ -1,0 +1,83 @@
+# ==========================================
+# EUREKA SERVER CONFIGURATION
+# Spring Boot 3.2.2 | Spring Cloud 2023.0.0
+# ==========================================
+#
+# Clean Architecture: Infrastructure Configuration
+# This is a pure infrastructure component
+#
+# ==========================================
+
+server:
+  port: 8761  # Default Eureka port
+
+spring:
+  application:
+    name: eureka-server
+  
+  # Profile Configuration
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+# ==========================================
+# EUREKA SERVER CONFIGURATION
+# ==========================================
+eureka:
+  instance:
+    hostname: ${EUREKA_HOSTNAME:localhost}
+    preferIpAddress: false
+  
+  client:
+    # Don't register itself as a client
+    registerWithEureka: false
+    fetchRegistry: false
+    serviceUrl:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+  
+  server:
+    # Disable self-preservation mode in development
+    # (In production, set to true)
+    enableSelfPreservation: false
+    
+    # How often to check for expired leases (in ms)
+    evictionIntervalTimerInMs: 3000
+    
+    # Response cache update interval
+    responseCacheUpdateIntervalMs: 3000
+    
+    # Disable delta updates (use full registry)
+    disableDelta: false
+    
+    # Renewal threshold (default 85%)
+    renewalPercentThreshold: 0.85
+
+# ==========================================
+# ACTUATOR & MONITORING
+# ==========================================
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,env
+      base-path: /actuator
+  
+  endpoint:
+    health:
+      show-details: always
+  
+  prometheus:
+    metrics:
+      export:
+
+        enabled: true
+# ==========================================
+# LOGGING CONFIGURATION
+# ==========================================
+logging:
+  level:
+    root: INFO
+    com.netflix.eureka: INFO
+    com.netflix.discovery: INFO
+  
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
